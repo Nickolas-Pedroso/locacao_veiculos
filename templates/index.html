@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locadora de Veículos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="menu-superior">
+            <ul>
+                <li><a href="{{ url_for('index') }}">Aluguel de Carro</a></li>
+                <li><a href="#">Seminovos</a></li>
+                <li><a href="#">Carros por Assinatura</a></li>
+            </ul>
+        </nav>
+        <h1>Bem-vindo à Locadora de Veículos!</h1>
+    </header>
+    <main>
+        <!-- Banner de descontos -->
+        <div class="banner-descontos" role="region" aria-label="Ofertas e descontos">
+            <div class="banner-text">
+                <strong>Black Friday Ofertas especiais:</strong> Aproveite descontos de:
+                <span class="badge-desconto">20% até 40%</span>
+                e muito mais!
+            </div>
+            <a href="{{ url_for('ver_categoria', categoria_nome='compactos') }}" class="btn-banner">Ver ofertas</a>
+        </div>
+
+        <h2 class="desconto-destaque">Descontos imperdiveis de até 40%</h2>
+        <h2>Categorias de Veículos</h2>
+        <div class="categorias">
+            {% for categoria in categorias %}
+                <a href="{{ url_for('ver_categoria', categoria_nome=categoria) }}" class="categoria-card">
+                    {{ categoria.capitalize() }}
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if ia_sugestoes %}
+        <section class="ia-feature" aria-labelledby="ia-feature-title">
+            <h2 id="ia-feature-title">Veiculos mais alugados</h2>
+            <div class="ia-feature__list">
+                {% for sugestao in ia_sugestoes %}
+                    <a class="ia-card" href="{{ url_for('checkout', veiculo_id=sugestao.veiculo.id) }}">
+                        <p class="ia-feature__score">
+                            {{ (sugestao.score * 100)|round(1) }}% popularidade em locacoes - {{ sugestao.categoria|capitalize }}
+                        </p>
+                        <div class="ia-feature__vehicle">
+                            <div>
+                                <strong>{{ sugestao.veiculo.nome }}</strong>
+                                <span>R$ {{ "%.2f"|format(sugestao.veiculo.valor) }}</span>
+                            </div>
+                            <ul>
+                                {% for opcional in sugestao.veiculo.opcionais %}
+                                    <li>{{ opcional }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="ia-feature__rating" aria-label="Avaliacao media {{ sugestao.avaliacao }} de 5 com {{ sugestao.feedbacks }} feedbacks">
+                            <div class="ia-feature__stars" aria-hidden="true">
+                                {% for _ in range(sugestao.estrelas_preenchidas) %}
+                                    <span class="star star--filled">&#9733;</span>
+                                {% endfor %}
+                                {% if sugestao.tem_meia_estrela %}
+                                    <span class="star star--half">&#9733;</span>
+                                {% endif %}
+                                {% for _ in range(sugestao.estrelas_vazias) %}
+                                    <span class="star star--empty">&#9733;</span>
+                                {% endfor %}
+                            </div>
+                            <span class="ia-feature__rating-text">{{ sugestao.avaliacao }} / 5 - {{ sugestao.feedbacks }} feedbacks</span>
+                        </div>
+                        <p class="ia-feature__reason">{{ sugestao.justificativa }}</p>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </main>
+</body>
+</html>
